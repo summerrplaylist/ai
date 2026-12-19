@@ -45,11 +45,13 @@ main{flex:1;display:flex;min-height:0}
 aside{width:340px;border-left:1px solid var(--line);background:var(--card);padding:16px;overflow:auto;display:none;flex-direction:column;gap:12px}
 aside.open{display:flex}
 aside h2{margin:0;font-size:17px;display:flex;justify-content:space-between;align-items:center}
-.item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;border-left-width:4px}
-.item:hover{background:#f7f9ff}
-.item b{display:block}
+.item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;border-left-width:4px;flex-shrink:0}
+.item.editing{background:#f3f6ff;border-color:var(--acc)}
+.item .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.item .head button{padding:2px 10px;font-size:13px;flex-shrink:0}
+.item b{display:block;margin-top:2px;font-size:16px;line-height:1.4;word-break:break-word}
 .item small{color:var(--mut)}
-.item p{margin:6px 0 0;white-space:pre-wrap;color:#3a4358;font-size:14px;max-height:5.2em;overflow:hidden}
+.item p{margin:8px 0 0;white-space:pre-wrap;word-break:break-word;color:#3a4358;font-size:14.5px;line-height:1.65}
 .form{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .row{display:flex;gap:8px}
 .empty{color:var(--mut);text-align:center;padding:40px 20px;line-height:1.6}
@@ -148,7 +150,7 @@ function renderSide(){
  let h=`<h2>${m}월 ${d}일 (${wd})<button id="close" aria-label="닫기">✕</button></h2>`;
  if(!list.length)h+=`<div class="empty" style="padding:14px">이 날은 아직 기록이 없어.</div>`;
  list.forEach(e=>{const s=sub(e.sid);
-  h+=`<div class="item" data-e="${e.id}" style="border-left-color:${s?s.color:'#999'}"><small>${s?esc(s.name):''}</small><b>${esc(e.title)}</b>${e.body?`<p>${esc(e.body)}</p>`:''}</div>`});
+  h+=`<div class="item ${e.id===editId?'editing':''}" style="border-left-color:${s?s.color:'#999'}"><div class="head"><small>${s?esc(s.name):''}</small><button data-e="${e.id}">${e.id===editId?'수정 중':'수정'}</button></div><b>${esc(e.title)}</b>${e.body?`<p>${esc(e.body)}</p>`:''}</div>`});
  const sid=ed?ed.sid:(cur!=='all'?cur:db.subjects[0].id);
  h+=`<div class="form"><b>${ed?'기록 수정':'새 기록'}</b>
   <select id="fs">${db.subjects.map(s=>`<option value="${s.id}" ${s.id===sid?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
@@ -174,8 +176,8 @@ document.addEventListener('click',ev=>{
  const cell=t.closest('.cell');
  if(cell){selDate=cell.dataset.d;editId=null;renderCal();renderSide();return}
  if(t.id==='close'){selDate=null;editId=null;renderCal();renderSide();return}
- const it=t.closest('.item');
- if(it){editId=it.dataset.e;renderSide();return}
+ const eb=t.closest('button[data-e]');
+ if(eb){editId=eb.dataset.e;delArm=null;renderSide();$('#side').scrollTop=$('#side').scrollHeight;return}
  if(t.id==='fnew'){editId=null;delArm=null;renderSide();return}
  if(t.id==='fsave'){saveEntry();return}
  if(t.id==='fdel'){
